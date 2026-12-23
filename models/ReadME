@@ -1,0 +1,113 @@
+# Assignment 2: Personal Portfolio Management System (Express.js MVC)
+
+**Student:** Alizhan Rymkhan
+**Group:** SE-2513
+
+## Objective
+
+Build a backend for a personal portfolio management system with Express.js using the MVC architecture. The API supports CRUD operations for profiles, validates input with custom middleware, handles errors with a centralized error handler and is tested with Postman.
+
+## Project structure
+
+```
+portfolio-api/
+├── app.js
+├── models/profileModel.js
+├── controllers/profileController.js
+├── routes/profileRoutes.js
+├── middleware/
+│   ├── validateProfile.js
+│   └── logger.js
+└── screenshots/
+```
+
+- **Model** stores profiles in memory and provides the data functions.
+- **Controller** contains the request handling logic and sends responses with status codes.
+- **Routes** connect URLs and HTTP methods to controller functions.
+- **Middleware** validates the input data and logs requests.
+- **app.js** only assembles the application: middleware, routes, 404 and error handlers.
+
+## How to run
+
+```
+npm install
+node app.js
+```
+
+Server runs on http://localhost:3000
+
+## API endpoints
+
+| Method | URL | Description |
+| --- | --- | --- |
+| GET | /api/profiles | Get all profiles |
+| GET | /api/profiles/:id | Get one profile |
+| POST | /api/profiles | Create a profile |
+| PUT | /api/profiles/:id | Update a profile |
+| DELETE | /api/profiles/:id | Delete a profile |
+
+Profile fields: `id`, `name`, `email`, `title`, `bio`.
+
+## Steps
+
+### 1. Project setup
+
+![Project setup]
+
+Create new folder, open it through VS Code and in terminal typed "npm init -y" and install "express"
+
+### 2. Express server
+
+In `app.js` I created the Express application and connected the `express.json()` middleware, so the server can read JSON from the request body (for POST and PUT requests). Then I started the server on port 3000 with `app.listen`.
+
+### 3. MVC structure: model, controller, routes
+
+I split the project into three layers:
+
+- **Model** (`models/profileModel.js`) stores the profiles in an array and has the functions to get, create, update and delete them.
+- **Controller** (`controllers/profileController.js`) handles the requests, calls the model and sends JSON responses with the right status codes (200, 201, 404).
+- **Routes** (`routes/profileRoutes.js`) connect each URL and HTTP method to a controller function using `express.Router()`.
+
+In `app.js` the router is connected with the `/api/profiles` prefix, so `app.js` has no business logic.
+
+### 4. Middleware and error handling
+
+I added custom middleware:
+
+- `validateProfile` checks that `name`, `email`, `title` and `bio` are filled in and that the email contains `@`. If not, it returns 400 with a clear message. It is used in the POST and PUT routes.
+- `logger` prints the date, method and URL of every request in the terminal.
+
+For errors, `app.js` has a handler for unknown routes (404) and one centralized error handler that returns 500 for unexpected errors and the correct status for others, for example 400 for invalid JSON.
+
+## Postman tests
+
+### GET all profiles (200)
+![GET all](screenshots/get-all.jpg)
+
+### GET one profile (200)
+![GET one](screenshots/get-one.jpg)
+
+### GET non-existent profile (404)
+![GET 404](screenshots/get-404.jpg)
+
+### POST valid profile (201)
+![POST ok](screenshots/post-ok.jpg)
+
+### POST with missing field (400)
+![POST 400](screenshots/post-400.jpg)
+
+### PUT update profile (200)
+![PUT ok](screenshots/put-ok.jpg)
+
+### PUT non-existent profile (404)
+![PUT 404](screenshots/put-404.jpg)
+
+### DELETE profile (200)
+![DELETE ok](screenshots/delete-ok.jpg)
+
+### DELETE non-existent profile (404)
+![DELETE 404](screenshots/delete-404.jpg)
+
+### Invalid JSON (400)
+![Invalid JSON](screenshots/json-400.png)
+
